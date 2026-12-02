@@ -1,0 +1,10 @@
+# Python
+helper/.venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# Local runtime data (never commit secrets)
+# token + cookies live in ~/.config/ytgrabber/, outside the repo

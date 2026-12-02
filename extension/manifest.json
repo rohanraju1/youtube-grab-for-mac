@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "YT Grabber",
+  "version": "1.0.0",
+  "description": "Adds a download button to YouTube that saves videos as .mp4 via a local helper.",
+  "permissions": ["storage"],
+  "host_permissions": ["http://127.0.0.1:8765/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "action": {
+    "default_title": "YT Grabber",
+    "default_popup": "options.html"
+  },
+  "icons": {
+    "128": "icons/icon128.png"
+  }
+}

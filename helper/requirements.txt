@@ -1,0 +1,6 @@
+# Install with:  pip install -U --pre "yt-dlp[default]"  (see update.sh)
+# The nightly channel + [default] extras (yt-dlp-ejs, pycryptodomex, brotli,
+# websockets) are what keep up with YouTube's throttling and signature changes.
+--pre
+yt-dlp[default]>=2026.8.25
+certifi
