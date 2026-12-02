@@ -29,11 +29,41 @@ CONFIG_DIR = Path.home() / ".config" / "ytgrabber"
 TOKEN_FILE = CONFIG_DIR / "token"
 
 # YouTube now refuses extraction from unauthenticated requests ("Sign in to
-# confirm you're not a bot"). yt-dlp gets past it with the cookies of a
-# logged-in account, exported from the browser in Netscape format. The file is
-# optional: if absent, the helper runs cookieless and simply fails on gated
+# confirm you're not a bot") and gates age-restricted videos ("Sign in to
+# confirm your age"). yt-dlp gets past both with the cookies of a logged-in
+# account. Two ways to supply them, tried in this order:
+#
+#   1. An exported cookies.txt (Netscape format) at the path below. Most robust:
+#      survives Chrome being open, and freezes a session that lasts weeks.
+#   2. Reading cookies straight from a logged-in browser (no export needed), set
+#      via YTG_COOKIES_FROM_BROWSER. The browser must be FULLY QUIT while a
+#      download runs, because it locks its own cookie database; recent macOS
+#      Chrome may also prompt for Keychain access the first time.
+#
+# Both are optional: with neither, the helper runs cookieless and fails on gated
 # videos with a clear message.
 COOKIES_FILE = CONFIG_DIR / "cookies.txt"
+
+# Browser to read cookies from when no cookies.txt exists. Empty (the default)
+# disables it, so the helper behaves exactly as if cookieless unless you opt in.
+# Accepts "chrome", "brave", "edge", "firefox", "safari", optionally with a
+# profile as "firefox:default-release".
+#
+# NOTE: On current macOS this is unreliable for Chrome and other Chromium
+# browsers (Brave, Edge, Arc, Chromium): yt-dlp cannot enumerate the protected
+# profile directory, and Chrome 127+ app-bound encryption blocks decryption even
+# when it can. Firefox works (plain cookies.sqlite, no app-bound encryption).
+# For Chromium browsers on macOS, an exported cookies.txt is the reliable route.
+COOKIES_FROM_BROWSER = os.environ.get("YTG_COOKIES_FROM_BROWSER", "").strip()
+
+
+def cookies_from_browser_tuple() -> tuple | None:
+    """Parse COOKIES_FROM_BROWSER into yt-dlp's (browser, profile, keyring,
+    container) tuple, or None when disabled."""
+    if not COOKIES_FROM_BROWSER:
+        return None
+    browser, _, profile = COOKIES_FROM_BROWSER.partition(":")
+    return (browser.strip().lower(), profile.strip() or None, None, None)
 
 # Where finished files are staged before Chrome picks them up. Jobs are served
 # from here exactly once and then deleted.

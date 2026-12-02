@@ -202,6 +202,7 @@ class Handler(BaseHTTPRequestHandler):
                     "yt_dlp_version": yt_dlp.version.__version__,
                     "ffmpeg": str(config.FFMPEG_PATH),
                     "cookies": downloader.cookies_present(),
+                    "cookies_source": downloader.cookies_source(),
                 },
             )
             return

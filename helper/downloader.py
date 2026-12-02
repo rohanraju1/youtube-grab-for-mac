@@ -63,16 +63,30 @@ def _base_opts() -> dict[str, Any]:
         "logger": _SilentLogger(),
         "ffmpeg_location": str(config.FFMPEG_DIR),
     }
-    # Authenticate as the logged-in account whose cookies were exported, so
-    # YouTube's bot check lets the request through. Read fresh each call so a
-    # re-exported file is picked up without restarting the helper.
+    # Authenticate as a logged-in account so YouTube's bot check and age gate
+    # let the request through. An exported cookies.txt wins; otherwise fall back
+    # to reading cookies straight from the browser. Resolved fresh each call so
+    # a newly-exported file is picked up without restarting the helper.
     if config.COOKIES_FILE.is_file():
         opts["cookiefile"] = str(config.COOKIES_FILE)
+    else:
+        from_browser = config.cookies_from_browser_tuple()
+        if from_browser:
+            opts["cookiesfrombrowser"] = from_browser
     return opts
 
 
 def cookies_present() -> bool:
     return config.COOKIES_FILE.is_file()
+
+
+def cookies_source() -> str:
+    """Human-readable description of where cookies come from, for /auth."""
+    if config.COOKIES_FILE.is_file():
+        return "file"
+    if config.cookies_from_browser_tuple():
+        return f"browser:{config.COOKIES_FROM_BROWSER}"
+    return "none"
 
 
 def probe(video_id: str) -> dict[str, Any]:
